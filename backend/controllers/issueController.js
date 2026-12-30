@@ -9,7 +9,12 @@ const getIssues = asyncHandler(async (req, res) => {
   const filter = {};
 
   if (search.trim()) {
-    filter.title = { $regex: search.trim(), $options: 'i' };
+    const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const searchRegex = { $regex: escapedSearch, $options: 'i' };
+    filter.$or = [
+      { title: searchRegex },
+      { description: searchRegex },
+    ];
   }
   if (priority) filter.priority = priority;
   if (status) filter.status = status;

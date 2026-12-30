@@ -85,7 +85,7 @@ export default function Issues() {
           <div className="issue-toolbar">
             <form className="search-box" onSubmit={handleSearch}>
               <Search size={17} />
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by title..." />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search title or description..." />
             </form>
             <div className="filter-group">
               <SlidersHorizontal size={16} />
