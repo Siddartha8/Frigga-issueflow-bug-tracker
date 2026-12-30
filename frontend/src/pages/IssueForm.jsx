@@ -25,10 +25,15 @@ export default function IssueForm() {
   const submitIssue = async (event) => {
     event.preventDefault();
     setError('');
+    if (!issue.title.trim()) {
+      setError('Issue title cannot be empty or contain only whitespace.');
+      return;
+    }
     setSaving(true);
     try {
-      if (id) await issueService.update(id, issue);
-      else await issueService.create(issue);
+      const payload = { ...issue, title: issue.title.trim() };
+      if (id) await issueService.update(id, payload);
+      else await issueService.create(payload);
       navigate('/issues');
     } catch (err) {
       setError(err.response?.data?.message || 'Could not save issue');

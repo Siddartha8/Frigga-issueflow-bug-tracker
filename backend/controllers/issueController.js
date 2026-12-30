@@ -1,4 +1,5 @@
 const Issue = require('../models/Issue');
+const mongoose = require('mongoose');
 
 const asyncHandler = (handler) => (req, res, next) =>
   Promise.resolve(handler(req, res, next)).catch(next);
@@ -18,6 +19,10 @@ const getIssues = asyncHandler(async (req, res) => {
 });
 
 const getIssueById = asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    res.status(400);
+    throw new Error('Malformed issue ID');
+  }
   const issue = await Issue.findById(req.params.id);
   if (!issue) {
     res.status(404);
@@ -27,8 +32,12 @@ const getIssueById = asyncHandler(async (req, res) => {
 });
 
 const createIssue = asyncHandler(async (req, res) => {
+  if (typeof req.body.title !== 'string' || !req.body.title.trim()) {
+    res.status(400);
+    throw new Error('Issue title is required');
+  }
   const issue = await Issue.create({
-    title: req.body.title,
+    title: req.body.title.trim(),
     description: req.body.description,
     priority: req.body.priority,
     status: req.body.status,
@@ -37,22 +46,36 @@ const createIssue = asyncHandler(async (req, res) => {
 });
 
 const updateIssue = asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    res.status(400);
+    throw new Error('Malformed issue ID');
+  }
   const issue = await Issue.findById(req.params.id);
   if (!issue) {
     res.status(404);
     throw new Error('Issue not found');
   }
 
-  issue.title = req.body.title ?? issue.title;
+  if (req.body.title !== undefined) {
+    if (typeof req.body.title !== 'string' || !req.body.title.trim()) {
+      res.status(400);
+      throw new Error('Issue title is required');
+    }
+    issue.title = req.body.title.trim();
+  }
   issue.description = req.body.description ?? issue.description;
   issue.priority = req.body.priority ?? issue.priority;
   issue.status = req.body.status ?? issue.status;
 
-  const updatedIssue = await issue.save();
+  const updatedIssue = await issue.save({ runValidators: true });
   res.json(updatedIssue);
 });
 
 const deleteIssue = asyncHandler(async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    res.status(400);
+    throw new Error('Malformed issue ID');
+  }
   const issue = await Issue.findById(req.params.id);
   if (!issue) {
     res.status(404);
