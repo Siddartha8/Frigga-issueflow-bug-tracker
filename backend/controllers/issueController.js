@@ -91,15 +91,18 @@ const deleteIssue = asyncHandler(async (req, res) => {
 });
 
 const getStats = asyncHandler(async (req, res) => {
-  const [total, open, inProgress, resolved, closed, critical] = await Promise.all([
+  const [total, open, inProgress, resolved, closed, low, medium, high, critical] = await Promise.all([
     Issue.countDocuments(),
     Issue.countDocuments({ status: 'Open' }),
     Issue.countDocuments({ status: 'In Progress' }),
     Issue.countDocuments({ status: 'Resolved' }),
     Issue.countDocuments({ status: 'Closed' }),
+    Issue.countDocuments({ priority: 'Low' }),
+    Issue.countDocuments({ priority: 'Medium' }),
+    Issue.countDocuments({ priority: 'High' }),
     Issue.countDocuments({ priority: 'Critical' }),
   ]);
-  res.json({ total, open, inProgress, resolved, closed, critical });
+  res.json({ total, open, inProgress, resolved, closed, low, medium, high, critical });
 });
 
 module.exports = {

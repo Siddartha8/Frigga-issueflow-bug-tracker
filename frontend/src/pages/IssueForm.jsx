@@ -13,6 +13,7 @@ export default function IssueForm() {
   const [loading, setLoading] = useState(Boolean(id));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     if (!id) return;
@@ -25,8 +26,11 @@ export default function IssueForm() {
   const submitIssue = async (event) => {
     event.preventDefault();
     setError('');
-    if (!issue.title.trim()) {
-      setError('Issue title cannot be empty or contain only whitespace.');
+    const nextFieldErrors = {};
+    if (!issue.title.trim()) nextFieldErrors.title = 'Enter a title that is not empty or whitespace.';
+    if (!issue.description.trim()) nextFieldErrors.description = 'Enter a description.';
+    setFieldErrors(nextFieldErrors);
+    if (Object.keys(nextFieldErrors).length) {
       return;
     }
     setSaving(true);
@@ -34,7 +38,7 @@ export default function IssueForm() {
       const payload = { ...issue, title: issue.title.trim() };
       if (id) await issueService.update(id, payload);
       else await issueService.create(payload);
-      navigate('/issues');
+      navigate('/issues', { state: { message: id ? 'Issue updated successfully.' : 'Issue created successfully.' } });
     } catch (err) {
       setError(err.response?.data?.message || 'Could not save issue');
     } finally {
@@ -54,11 +58,13 @@ export default function IssueForm() {
           <form onSubmit={submitIssue}>
             <div className="form-field">
               <label htmlFor="title">Title</label>
-              <input id="title" value={issue.title} onChange={(e) => setIssue({ ...issue, title: e.target.value })} placeholder="e.g. Login button does not respond" required maxLength={120} />
+              <input id="title" aria-invalid={Boolean(fieldErrors.title)} aria-describedby={fieldErrors.title ? 'title-error' : undefined} value={issue.title} onChange={(e) => setIssue({ ...issue, title: e.target.value })} placeholder="e.g. Login button does not respond" required maxLength={120} />
+              {fieldErrors.title && <span className="field-error" id="title-error">{fieldErrors.title}</span>}
             </div>
             <div className="form-field">
               <label htmlFor="description">Description</label>
-              <textarea id="description" rows={7} value={issue.description} onChange={(e) => setIssue({ ...issue, description: e.target.value })} placeholder="Describe the issue, expected behavior, and steps to reproduce..." required />
+              <textarea id="description" aria-invalid={Boolean(fieldErrors.description)} aria-describedby={fieldErrors.description ? 'description-error' : undefined} rows={7} value={issue.description} onChange={(e) => setIssue({ ...issue, description: e.target.value })} placeholder="Describe the issue, expected behavior, and steps to reproduce..." required />
+              {fieldErrors.description && <span className="field-error" id="description-error">{fieldErrors.description}</span>}
             </div>
             <div className="form-row">
               <div className="form-field">

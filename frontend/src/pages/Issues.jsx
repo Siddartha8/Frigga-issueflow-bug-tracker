@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Search, SlidersHorizontal, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import Header from '../components/Header';
 import { issueService } from '../services/issueService';
 
 export default function Issues() {
+  const location = useLocation();
   const [issues, setIssues] = useState([]);
   const [search, setSearch] = useState('');
   const [priority, setPriority] = useState('');
@@ -13,6 +14,12 @@ export default function Issues() {
   const [menuId, setMenuId] = useState(null);
   const [error, setError] = useState('');
   const [statusError, setStatusError] = useState('');
+  const [successMessage, setSuccessMessage] = useState(location.state?.message || '');
+
+  useEffect(() => {
+    if (!location.state?.message) return;
+    setSuccessMessage(location.state.message);
+  }, [location.state]);
 
   const loadIssues = async () => {
     setLoading(true);
@@ -40,6 +47,7 @@ export default function Issues() {
       await issueService.delete(id);
       setMenuId(null);
       setError('');
+      setSuccessMessage('Issue deleted successfully.');
       loadIssues();
     } catch (err) {
       setError(err.response?.data?.message || 'Could not delete the issue.');
@@ -55,6 +63,7 @@ export default function Issues() {
     try {
       await issueService.update(id, { status: nextStatus });
       setError('');
+      setSuccessMessage(`Issue status updated to ${nextStatus}.`);
     } catch (err) {
       setIssues((current) =>
         current.map((issue) =>
@@ -80,6 +89,12 @@ export default function Issues() {
             <div className="status-error" role="alert">
               {statusError}
               <button type="button" onClick={() => setStatusError('')}>Dismiss</button>
+            </div>
+          )}
+          {successMessage && (
+            <div className="success-message" role="status">
+              {successMessage}
+              <button type="button" onClick={() => setSuccessMessage('')}>Dismiss</button>
             </div>
           )}
           <div className="issue-toolbar">

@@ -5,7 +5,7 @@ import Header from '../components/Header';
 import { issueService } from '../services/issueService';
 
 export default function Dashboard() {
-  const [stats, setStats] = useState({ total: 0, open: 0, inProgress: 0, resolved: 0, closed: 0, critical: 0 });
+  const [stats, setStats] = useState({ total: 0, open: 0, inProgress: 0, resolved: 0, closed: 0, low: 0, medium: 0, high: 0, critical: 0 });
   const [issues, setIssues] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -33,6 +33,13 @@ export default function Dashboard() {
     { label: 'Open', value: stats.open, icon: AlertCircle, tone: 'violet' },
     { label: 'In progress', value: stats.inProgress, icon: Bug, tone: 'amber' },
     { label: 'Resolved', value: stats.resolved, icon: CheckCircle2, tone: 'green' },
+    { label: 'Closed', value: stats.closed, icon: XCircle, tone: 'gray' },
+  ];
+  const priorities = [
+    { label: 'Low', value: stats.low, tone: 'low' },
+    { label: 'Medium', value: stats.medium, tone: 'medium' },
+    { label: 'High', value: stats.high, tone: 'high' },
+    { label: 'Critical', value: stats.critical, tone: 'critical' },
   ];
 
   const statusCounts = [
@@ -89,9 +96,14 @@ export default function Dashboard() {
                 <div className="panel-heading">
                   <div><h2>Priority overview</h2><p>Attention required</p></div>
                 </div>
-                <div className="priority-summary">
-                  <div className="priority-ring"><XCircle size={24} /></div>
-                  <div><strong>{stats.critical}</strong><span>Critical issues</span></div>
+                <div className="priority-summary-list">
+                  {priorities.map((item) => (
+                    <div className="priority-summary-row" key={item.label}>
+                      <span className={`priority-key ${item.tone}`} />
+                      <span>{item.label}</span>
+                      <strong>{item.value}</strong>
+                    </div>
+                  ))}
                 </div>
               </article>
             </section>
