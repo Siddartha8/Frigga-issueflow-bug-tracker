@@ -122,7 +122,7 @@ export default function Dashboard() {
                       <div className={`issue-dot ${issue.status.toLowerCase().replaceAll(' ', '-')}`} />
                       <div className="recent-title"><strong>{issue.title}</strong><span>#{issue._id.slice(-6)}</span></div>
                       <span className={`badge priority-${issue.priority.toLowerCase()}`}>{issue.priority}</span>
-                      <span className={`status-text ${issue.status.toLowerCase().replaceAll(' ', '-')}`}>{issue.status}</span>
+                      <span className={`badge status-badge ${issue.status.toLowerCase().replaceAll(' ', '-')}`}>{issue.status}</span>
                     </Link>
                   ))}
                 </div>
