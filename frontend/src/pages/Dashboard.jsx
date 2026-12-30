@@ -1,0 +1,109 @@
+import { useEffect, useState } from 'react';
+import { AlertCircle, CircleDot, CheckCircle2, XCircle, ArrowUpRight, Bug } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import Header from '../components/Header';
+import { issueService } from '../services/issueService';
+
+export default function Dashboard() {
+  const [stats, setStats] = useState({ total: 0, open: 0, inProgress: 0, resolved: 0, closed: 0, critical: 0 });
+  const [issues, setIssues] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([issueService.getStats(), issueService.getAll()])
+      .then(([statsResponse, issuesResponse]) => {
+        setStats(statsResponse.data);
+        setIssues(issuesResponse.data.slice(0, 5));
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const cards = [
+    { label: 'Total issues', value: stats.total, icon: CircleDot, tone: 'blue' },
+    { label: 'Open', value: stats.open, icon: AlertCircle, tone: 'violet' },
+    { label: 'In progress', value: stats.inProgress, icon: Bug, tone: 'amber' },
+    { label: 'Resolved', value: stats.resolved, icon: CheckCircle2, tone: 'green' },
+  ];
+
+  const statusCounts = [
+    { label: 'Open', value: stats.open, tone: 'violet' },
+    { label: 'In progress', value: stats.inProgress, tone: 'amber' },
+    { label: 'Resolved', value: stats.resolved, tone: 'green' },
+    { label: 'Closed', value: stats.closed, tone: 'gray' },
+  ];
+  const maxStatus = Math.max(...statusCounts.map((item) => item.value), 1);
+
+  return (
+    <div className="page">
+      <Header title="Overview" subtitle="Monitor your team’s issue activity" />
+      <main className="content">
+        {loading ? <div className="loading">Loading dashboard...</div> : (
+          <>
+            <section className="stat-grid">
+              {cards.map(({ label, value, icon: Icon, tone }) => (
+                <article className="stat-card" key={label}>
+                  <div className={`stat-icon ${tone}`}><Icon size={19} /></div>
+                  <div>
+                    <p>{label}</p>
+                    <strong>{value}</strong>
+                  </div>
+                </article>
+              ))}
+            </section>
+
+            <section className="dashboard-grid">
+              <article className="panel">
+                <div className="panel-heading">
+                  <div><h2>Issues by status</h2><p>Current distribution</p></div>
+                  <Link to="/issues">View all <ArrowUpRight size={15} /></Link>
+                </div>
+                <div className="bar-chart">
+                  {statusCounts.map((item) => (
+                    <div className="bar-row" key={item.label}>
+                      <span>{item.label}</span>
+                      <div className="bar-track">
+                        <div className={`bar-fill ${item.tone}`} style={{ width: `${(item.value / maxStatus) * 100}%` }} />
+                      </div>
+                      <strong>{item.value}</strong>
+                    </div>
+                  ))}
+                </div>
+              </article>
+
+              <article className="panel priority-panel">
+                <div className="panel-heading">
+                  <div><h2>Priority overview</h2><p>Attention required</p></div>
+                </div>
+                <div className="priority-summary">
+                  <div className="priority-ring"><XCircle size={24} /></div>
+                  <div><strong>{stats.critical}</strong><span>Critical issues</span></div>
+                </div>
+              </article>
+            </section>
+
+            <section className="panel recent-panel">
+              <div className="panel-heading">
+                <div><h2>Recent issues</h2><p>Latest reported work</p></div>
+                <Link to="/issues">View all <ArrowUpRight size={15} /></Link>
+              </div>
+              {issues.length === 0 ? (
+                <div className="empty-state"><Bug size={28} /><p>No issues reported yet</p><Link to="/issues/new">Create the first issue</Link></div>
+              ) : (
+                <div className="recent-list">
+                  {issues.map((issue) => (
+                    <Link to={`/issues/${issue._id}/edit`} className="recent-row" key={issue._id}>
+                      <div className={`issue-dot ${issue.status.toLowerCase().replaceAll(' ', '-')}`} />
+                      <div className="recent-title"><strong>{issue.title}</strong><span>#{issue._id.slice(-6)}</span></div>
+                      <span className={`badge priority-${issue.priority.toLowerCase()}`}>{issue.priority}</span>
+                      <span className={`status-text ${issue.status.toLowerCase().replaceAll(' ', '-')}`}>{issue.status}</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
