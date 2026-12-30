@@ -8,14 +8,24 @@ export default function Dashboard() {
   const [stats, setStats] = useState({ total: 0, open: 0, inProgress: 0, resolved: 0, closed: 0, critical: 0 });
   const [issues, setIssues] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  useEffect(() => {
+  const loadDashboard = () => {
+    setLoading(true);
+    setError('');
     Promise.all([issueService.getStats(), issueService.getAll()])
       .then(([statsResponse, issuesResponse]) => {
         setStats(statsResponse.data);
         setIssues(issuesResponse.data.slice(0, 5));
       })
+      .catch((err) => {
+        setError(err.response?.data?.message || 'Could not load dashboard data.');
+      })
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadDashboard();
   }, []);
 
   const cards = [
@@ -37,7 +47,12 @@ export default function Dashboard() {
     <div className="page">
       <Header title="Overview" subtitle="Monitor your team’s issue activity" />
       <main className="content">
-        {loading ? <div className="loading">Loading dashboard...</div> : (
+        {error ? (
+          <div className="api-error">
+            <div><strong>Dashboard unavailable</strong><p>{error}</p></div>
+            <button type="button" onClick={loadDashboard}>Retry</button>
+          </div>
+        ) : loading ? <div className="loading">Loading dashboard...</div> : (
           <>
             <section className="stat-grid">
               {cards.map(({ label, value, icon: Icon, tone }) => (

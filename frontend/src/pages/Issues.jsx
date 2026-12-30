@@ -11,12 +11,17 @@ export default function Issues() {
   const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(true);
   const [menuId, setMenuId] = useState(null);
+  const [error, setError] = useState('');
+  const [statusError, setStatusError] = useState('');
 
   const loadIssues = async () => {
     setLoading(true);
+    setError('');
     try {
       const response = await issueService.getAll({ search, priority, status });
       setIssues(response.data);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not load issues.');
     } finally {
       setLoading(false);
     }
@@ -31,14 +36,33 @@ export default function Issues() {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this issue? This cannot be undone.')) return;
-    await issueService.delete(id);
-    setMenuId(null);
-    loadIssues();
+    try {
+      await issueService.delete(id);
+      setMenuId(null);
+      setError('');
+      loadIssues();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not delete the issue.');
+    }
   };
 
   const handleStatusChange = async (id, nextStatus) => {
-    await issueService.update(id, { status: nextStatus });
-    loadIssues();
+    const previousStatus = issues.find((issue) => issue._id === id)?.status;
+    setStatusError('');
+    setIssues((current) =>
+      current.map((issue) => issue._id === id ? { ...issue, status: nextStatus } : issue)
+    );
+    try {
+      await issueService.update(id, { status: nextStatus });
+      setError('');
+    } catch (err) {
+      setIssues((current) =>
+        current.map((issue) =>
+          issue._id === id ? { ...issue, status: previousStatus } : issue
+        )
+      );
+      setStatusError(err.response?.data?.message || 'Could not update the issue status.');
+    }
   };
 
   return (
@@ -46,6 +70,18 @@ export default function Issues() {
       <Header title="Issues" subtitle={`${issues.length} issue${issues.length === 1 ? '' : 's'} in this view`} />
       <main className="content">
         <section className="panel issues-panel">
+          {error && (
+            <div className="api-error in-panel">
+              <div><strong>Could not complete the request</strong><p>{error}</p></div>
+              <button type="button" onClick={loadIssues}>Retry</button>
+            </div>
+          )}
+          {statusError && (
+            <div className="status-error" role="alert">
+              {statusError}
+              <button type="button" onClick={() => setStatusError('')}>Dismiss</button>
+            </div>
+          )}
           <div className="issue-toolbar">
             <form className="search-box" onSubmit={handleSearch}>
               <Search size={17} />
