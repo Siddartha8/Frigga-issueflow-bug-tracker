@@ -30,6 +30,18 @@ The application uses the existing local MongoDB database named `issueflow`. It d
 
 ## Features
 
+### Role-based authentication
+
+- Public landing page
+- User registration and login
+- Separate administrator login
+- JWT authentication
+- User and Admin role authorization
+- Protected frontend routes
+- Protected REST API routes
+- Logout with local session removal
+- Initial admin seeding through backend environment variables
+
 ### Dashboard
 
 - Total issue count
@@ -235,6 +247,29 @@ Create `backend/.env` from `backend/.env.example` if the example file is availab
 Copy-Item .env.example .env
 ```
 
+For role-based authentication, add:
+
+```env
+JWT_SECRET=<long-random-secret>
+JWT_EXPIRES_IN=7d
+```
+
+To seed the initial admin, set these values only in backend environment variables:
+
+```env
+ADMIN_NAME=<admin-name>
+ADMIN_EMAIL=<admin-email>
+ADMIN_PASSWORD=<strong-admin-password>
+```
+
+Then run:
+
+```powershell
+npm run seed-admin
+```
+
+The seeding script creates the admin only if that email is not already present. Public registration cannot create an administrator.
+
 ### 5. Start the backend
 
 ```powershell
@@ -338,6 +373,43 @@ Base URL:
 ```text
 http://localhost:5000/api
 ```
+
+### Authentication
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/auth/register` | Public | Register a normal user |
+| POST | `/auth/login` | Public | Authenticate a normal user |
+| GET | `/auth/me` | User JWT | Return the authenticated user |
+| POST | `/admin/login` | Public | Authenticate a seeded administrator |
+
+Protected requests use:
+
+```text
+Authorization: Bearer <JWT>
+```
+
+### User APIs
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/user/dashboard` | User | Dashboard counts and recent own issues |
+| GET | `/user/issues` | User | List issues reported by the user |
+| POST | `/user/issues` | User | Report a new issue |
+| GET | `/user/issues/:id` | Owner | View issue details |
+| PUT | `/user/issues/:id` | Owner, open issue | Edit an issue |
+| DELETE | `/user/issues/:id` | Owner, open issue | Delete an issue |
+
+### Admin APIs
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/admin/dashboard` | Admin | Admin statistics and recent issues |
+| GET | `/admin/users` | Admin | Registered users |
+| GET | `/admin/issues` | Admin | All issues with filters |
+| GET | `/admin/issues/:id` | Admin | Complete issue details |
+| PUT | `/admin/issues/:id` | Admin | Update issue fields and resolution data |
+| PATCH | `/admin/issues/:id/status` | Admin | Change status and resolution note |
 
 ### Health
 
@@ -525,6 +597,23 @@ Deleting an issue requires confirmation in the browser. A successful delete show
 ## Testing and Verification
 
 The following development checks were performed:
+
+- Role-based backend startup
+- JWT user registration
+- JWT user login
+- Protected-route API rejection without a token
+- Weak-password rejection
+- Invalid-login rejection
+- Duplicate-email rejection
+- User-owned issue create/read/update/delete
+- Environment-backed admin seeding
+- Admin login
+- Admin dashboard, users, and issue APIs
+- Normal-user denial of admin APIs
+- Browser landing-page rendering
+- Browser user login and dashboard rendering
+- Browser admin login and admin dashboard rendering
+- Browser `[TEST]` issue create/delete with success feedback
 
 - Frontend production build
 - Backend health endpoint
