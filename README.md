@@ -641,6 +641,26 @@ The mobile screenshot shows the responsive dashboard at a 390-pixel viewport, in
 
 ## Git and Deployment Notes
 
+### Online deployment
+
+The repository includes deployment configuration for:
+
+- MongoDB Atlas: external MongoDB database
+- Render: Express API hosting through [render.yaml](./render.yaml)
+- GitHub Pages: React frontend through [.github/workflows/deploy-pages.yml](./.github/workflows/deploy-pages.yml)
+
+Before the frontend can be deployed, add this GitHub repository Actions secret:
+
+- `VITE_API_URL`: the deployed Render API URL, such as `https://<service-name>.onrender.com/api`
+
+Before the backend can be deployed, add these Render environment variables:
+
+- `MONGO_URI`: the MongoDB Atlas connection string
+- `FRONTEND_URL`: `https://siddartha8.github.io`
+- `NODE_ENV`: `production`
+
+GitHub Pages must be configured to use **GitHub Actions** as its deployment source.
+
 Before committing:
 
 ```powershell

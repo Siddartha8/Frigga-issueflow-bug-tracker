@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <script>
+      const repo = '/Frigga-issueflow-bug-tracker/';
+      const route = window.location.pathname.slice(repo.length);
+      window.location.replace(repo + '?p=' + encodeURIComponent(route) + window.location.search);
+    </script>
+  </body>
+</html>

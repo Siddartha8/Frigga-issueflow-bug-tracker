@@ -7,6 +7,14 @@
     <title>IssueFlow – Issue Tracker</title>
   </head>
   <body>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const route = params.get('p');
+      if (route) {
+        const cleanUrl = '/Frigga-issueflow-bug-tracker/' + route;
+        window.history.replaceState(null, '', cleanUrl);
+      }
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
