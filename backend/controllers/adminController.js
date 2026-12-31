@@ -122,7 +122,13 @@ const updateStatus = async (req, res, next) => {
     }
     issue.status = status;
     if (resolutionNote !== undefined) issue.resolutionNote = resolutionNote;
-    if (req.body.assignedTo !== undefined) issue.assignedTo = req.body.assignedTo || null;
+    if (req.body.assignedTo !== undefined) {
+      if (req.body.assignedTo && !mongoose.isValidObjectId(req.body.assignedTo)) {
+        res.status(400);
+        throw new Error('Malformed assigned admin ID');
+      }
+      issue.assignedTo = req.body.assignedTo || null;
+    }
     const updated = await issue.save({ runValidators: true });
     res.json(updated);
   } catch (error) {

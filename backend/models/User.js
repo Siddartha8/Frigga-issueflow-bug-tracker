@@ -9,6 +9,7 @@ const userSchema = new mongoose.Schema(
       trim: true,
       minlength: [2, 'Full name must contain at least 2 characters'],
       maxlength: [100, 'Full name cannot exceed 100 characters'],
+      match: [/^[A-Za-z][A-Za-z .'-]*$/, 'Full name contains invalid characters'],
     },
     username: {
       type: String,

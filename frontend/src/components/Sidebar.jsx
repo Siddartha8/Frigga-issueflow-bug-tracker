@@ -12,6 +12,7 @@ export default function Sidebar() {
     ? [
         { to: '/admin', label: 'Overview', icon: LayoutDashboard },
         { to: '/admin/issues', label: 'All issues', icon: Bug },
+        { to: '/admin/users', label: 'Users', icon: Users },
       ]
     : [
         { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },

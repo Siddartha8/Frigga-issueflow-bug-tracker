@@ -11,6 +11,7 @@ import IssueForm from './pages/IssueForm';
 import Profile from './pages/Profile';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminIssues from './pages/AdminIssues';
+import AdminUsers from './pages/AdminUsers';
 import IssueDetails from './pages/IssueDetails';
 
 function AppLayout({ children }) {
@@ -40,6 +41,7 @@ function App() {
       <Route path="/admin" element={<ProtectedRoute role="admin"><AppLayout><AdminDashboard /></AppLayout></ProtectedRoute>} />
       <Route path="/admin/issues" element={<ProtectedRoute role="admin"><AppLayout><AdminIssues /></AppLayout></ProtectedRoute>} />
       <Route path="/admin/issues/:id" element={<ProtectedRoute role="admin"><AppLayout><IssueDetails admin /></AppLayout></ProtectedRoute>} />
+      <Route path="/admin/users" element={<ProtectedRoute role="admin"><AppLayout><AdminUsers /></AppLayout></ProtectedRoute>} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

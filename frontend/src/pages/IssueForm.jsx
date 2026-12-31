@@ -3,6 +3,7 @@ import { ArrowLeft, Save } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Header from '../components/Header';
 import { issueService } from '../services/issueService';
+import { useAuth } from '../context/AuthContext';
 
 const blankIssue = {
   title: '',
@@ -16,6 +17,7 @@ const blankIssue = {
 };
 
 export default function IssueForm() {
+  const { account } = useAuth();
   const { id } = useParams();
   const navigate = useNavigate();
   const [issue, setIssue] = useState(blankIssue);
@@ -100,12 +102,14 @@ export default function IssueForm() {
                   <textarea id="actualResult" rows={4} value={issue.actualResult} onChange={(e) => setIssue({ ...issue, actualResult: e.target.value })} />
                 </div>
               </div>
-              <div className="form-field">
-                <label htmlFor="status">Status</label>
-                <select id="status" value={issue.status} onChange={(e) => setIssue({ ...issue, status: e.target.value })}>
-                  <option>Open</option><option>In Progress</option><option>Resolved</option><option>Closed</option>
-                </select>
-              </div>
+              {account?.role === 'admin' && (
+                <div className="form-field">
+                  <label htmlFor="status">Status</label>
+                  <select id="status" value={issue.status} onChange={(e) => setIssue({ ...issue, status: e.target.value })}>
+                    <option>Open</option><option>In Progress</option><option>Resolved</option><option>Closed</option>
+                  </select>
+                </div>
+              )}
             </div>
             <div className="form-actions">
               <Link className="secondary-button" to="/issues">Cancel</Link>
