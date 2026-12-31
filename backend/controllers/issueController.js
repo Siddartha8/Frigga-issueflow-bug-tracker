@@ -99,6 +99,14 @@ const updateIssue = asyncHandler(async (req, res) => {
   if (req.body.expectedResult !== undefined) issue.expectedResult = req.body.expectedResult;
   if (req.body.actualResult !== undefined) issue.actualResult = req.body.actualResult;
   if (req.auth.role === 'admin' && req.body.resolutionNote !== undefined) {
+    if (typeof req.body.resolutionNote !== 'string') {
+      res.status(400);
+      throw new Error('Resolution note must be a string');
+    }
+    if (req.body.resolutionNote.length > 5000) {
+      res.status(400);
+      throw new Error('Resolution note cannot exceed 5000 characters');
+    }
     issue.resolutionNote = req.body.resolutionNote;
   }
 

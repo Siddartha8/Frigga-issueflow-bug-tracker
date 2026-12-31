@@ -21,7 +21,7 @@ export default function Sidebar() {
       ];
   const handleLogout = () => {
     logout();
-    navigate(isAdmin ? '/admin/login' : '/login');
+    navigate(isAdmin ? '/admin/login' : '/login', { replace: true });
   };
 
   return (

@@ -18,7 +18,7 @@ export default function Register() {
     try {
       const response = await authService.register(form);
       saveSession(response.data.token, response.data.user);
-      navigate('/dashboard');
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed');
     } finally {

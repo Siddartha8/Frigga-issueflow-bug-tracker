@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
   const navigate = useNavigate();
-  const { saveSession } = useAuth();
+  const { saveSession, logout, account, token } = useAuth();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -18,7 +18,7 @@ export default function Login() {
     try {
       const response = await authService.login(form);
       saveSession(response.data.token, response.data.user);
-      navigate('/dashboard');
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed');
     } finally {
@@ -38,6 +38,20 @@ export default function Login() {
           <button className="primary-button" type="submit" disabled={saving}>{saving ? 'Signing in...' : 'Sign in'}</button>
         </form>
         <p className="auth-footer">No account? <Link to="/register">Register</Link></p>
+        {token && account && (
+          <p className="auth-footer">
+            Signed in as {account.role === 'admin' ? 'administrator' : 'user'}.
+            <Link
+              to="/admin/login"
+              onClick={logout}
+            >
+              {' '}Switch to admin login
+            </Link>
+          </p>
+        )}
+        {!token && (
+          <p className="auth-footer">Admin access? <Link to="/admin/login">Sign in as admin</Link></p>
+        )}
       </section>
     </main>
   );

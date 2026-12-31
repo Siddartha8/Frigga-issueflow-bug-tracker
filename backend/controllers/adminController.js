@@ -81,6 +81,16 @@ const updateIssue = async (req, res, next) => {
       res.status(400);
       throw new Error('Malformed issue ID');
     }
+    if (req.body.resolutionNote !== undefined) {
+      if (typeof req.body.resolutionNote !== 'string') {
+        res.status(400);
+        throw new Error('Resolution note must be a string');
+      }
+      if (req.body.resolutionNote.length > 5000) {
+        res.status(400);
+        throw new Error('Resolution note cannot exceed 5000 characters');
+      }
+    }
     const issue = await Issue.findById(req.params.id);
     if (!issue) {
       res.status(404);
@@ -114,6 +124,16 @@ const updateStatus = async (req, res, next) => {
     if (!['Open', 'In Progress', 'Resolved', 'Closed'].includes(status)) {
       res.status(400);
       throw new Error('Invalid issue status');
+    }
+    if (resolutionNote !== undefined) {
+      if (typeof resolutionNote !== 'string') {
+        res.status(400);
+        throw new Error('Resolution note must be a string');
+      }
+      if (resolutionNote.length > 5000) {
+        res.status(400);
+        throw new Error('Resolution note cannot exceed 5000 characters');
+      }
     }
     const issue = await Issue.findById(req.params.id);
     if (!issue) {

@@ -8,25 +8,36 @@ export default function IssueDetails({ admin = false }) {
   const { id } = useParams();
   const [issue, setIssue] = useState(null);
   const [resolutionNote, setResolutionNote] = useState('');
-  const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const [saveSuccess, setSaveSuccess] = useState('');
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     (admin ? adminService.getIssue(id) : issueService.getById(id))
       .then((response) => { setIssue(response.data); setResolutionNote(response.data.resolutionNote || ''); })
-      .catch((err) => setError(err.response?.data?.message || 'Could not load issue'));
+      .catch((err) => setLoadError(err.response?.data?.message || 'Could not load issue'));
   }, [id, admin]);
 
   const saveResolution = async () => {
-    setError('');
+    setSaveError('');
+    setSaveSuccess('');
+    setSaving(true);
     try {
-      await adminService.updateIssue(id, { resolutionNote });
-      setIssue({ ...issue, resolutionNote });
+      const response = await adminService.updateIssue(id, {
+        resolutionNote: resolutionNote.trim(),
+      });
+      setIssue(response.data);
+      setResolutionNote(response.data.resolutionNote || '');
+      setSaveSuccess('Resolution note saved.');
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not save resolution note');
+      setSaveError(err.response?.data?.message || 'Could not save resolution note');
+    } finally {
+      setSaving(false);
     }
   };
 
-  if (error) return <div className="page"><Header title="Issue details" action={false} /><main className="content"><div className="api-error"><div><strong>Could not load issue</strong><p>{error}</p></div></div></main></div>;
+  if (loadError) return <div className="page"><Header title="Issue details" action={false} /><main className="content"><div className="api-error"><div><strong>Could not load issue</strong><p>{loadError}</p></div></div></main></div>;
   if (!issue) return <div className="page"><Header title="Issue details" action={false} /><main className="content"><div className="loading">Loading issue...</div></main></div>;
 
   return (
@@ -41,7 +52,27 @@ export default function IssueDetails({ admin = false }) {
           <div className="detail-section"><label>Steps to reproduce</label><p>{issue.stepsToReproduce || '-'}</p></div>
           <div className="detail-section"><label>Expected result</label><p>{issue.expectedResult || '-'}</p></div>
           <div className="detail-section"><label>Actual result</label><p>{issue.actualResult || '-'}</p></div>
-          {admin && <div className="detail-section"><label htmlFor="resolution-note">Resolution note</label><textarea id="resolution-note" rows={5} value={resolutionNote} onChange={(e) => setResolutionNote(e.target.value)} /><button className="primary-button" type="button" onClick={saveResolution}><Save size={16} /> Save resolution</button></div>}
+          {admin && (
+            <div className="detail-section">
+              <label htmlFor="resolution-note">Resolution note</label>
+              <textarea
+                id="resolution-note"
+                rows={5}
+                value={resolutionNote}
+                onChange={(event) => setResolutionNote(event.target.value)}
+              />
+              {saveError && <div className="api-error"><div><strong>Save failed</strong><p>{saveError}</p></div></div>}
+              {saveSuccess && <div className="success-message" role="status">{saveSuccess}</div>}
+              <button
+                className="primary-button"
+                type="button"
+                onClick={saveResolution}
+                disabled={saving}
+              >
+                <Save size={16} /> {saving ? 'Saving...' : 'Save resolution'}
+              </button>
+            </div>
+          )}
         </section>
       </main>
     </div>
