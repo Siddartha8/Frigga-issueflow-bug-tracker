@@ -1,13 +1,27 @@
-import { LayoutDashboard, Bug } from 'lucide-react';
+import { LayoutDashboard, Bug, LogOut, UserRound, Users } from 'lucide-react';
 import { useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 export default function Sidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const navItems = [
-    { to: '/', label: 'Overview', icon: LayoutDashboard },
-    { to: '/issues', label: 'Issues', icon: Bug },
-  ];
+  const { account, logout } = useAuth();
+  const navigate = useNavigate();
+  const isAdmin = account?.role === 'admin';
+  const navItems = isAdmin
+    ? [
+        { to: '/admin', label: 'Overview', icon: LayoutDashboard },
+        { to: '/admin/issues', label: 'All issues', icon: Bug },
+      ]
+    : [
+        { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+        { to: '/issues', label: 'My issues', icon: Bug },
+        { to: '/profile', label: 'Profile', icon: UserRound },
+      ];
+  const handleLogout = () => {
+    logout();
+    navigate(isAdmin ? '/admin/login' : '/login');
+  };
 
   return (
     <>
@@ -57,6 +71,12 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
+
+      <div className="sidebar-footer">
+        <button className="nav-item" type="button" onClick={handleLogout}>
+          <LogOut size={18} /><span>Logout</span>
+        </button>
+      </div>
 
     </aside>
     </>

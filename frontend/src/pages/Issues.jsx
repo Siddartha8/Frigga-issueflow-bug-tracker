@@ -3,8 +3,10 @@ import { Search, SlidersHorizontal, MoreHorizontal, Pencil, Trash2 } from 'lucid
 import { Link, useLocation } from 'react-router-dom';
 import Header from '../components/Header';
 import { issueService } from '../services/issueService';
+import { useAuth } from '../context/AuthContext';
 
 export default function Issues() {
+  const { account } = useAuth();
   const location = useLocation();
   const [issues, setIssues] = useState([]);
   const [search, setSearch] = useState('');
@@ -51,26 +53,6 @@ export default function Issues() {
       loadIssues();
     } catch (err) {
       setError(err.response?.data?.message || 'Could not delete the issue.');
-    }
-  };
-
-  const handleStatusChange = async (id, nextStatus) => {
-    const previousStatus = issues.find((issue) => issue._id === id)?.status;
-    setStatusError('');
-    setIssues((current) =>
-      current.map((issue) => issue._id === id ? { ...issue, status: nextStatus } : issue)
-    );
-    try {
-      await issueService.update(id, { status: nextStatus });
-      setError('');
-      setSuccessMessage(`Issue status updated to ${nextStatus}.`);
-    } catch (err) {
-      setIssues((current) =>
-        current.map((issue) =>
-          issue._id === id ? { ...issue, status: previousStatus } : issue
-        )
-      );
-      setStatusError(err.response?.data?.message || 'Could not update the issue status.');
     }
   };
 
@@ -133,13 +115,7 @@ export default function Issues() {
                         </td>
                         <td><span className={`badge priority-${issue.priority.toLowerCase()}`}>{issue.priority}</span></td>
                         <td>
-                          <select
-                            className={`status-select ${issue.status.toLowerCase().replaceAll(' ', '-')}`}
-                            value={issue.status}
-                            onChange={(e) => handleStatusChange(issue._id, e.target.value)}
-                          >
-                            <option>Open</option><option>In Progress</option><option>Resolved</option><option>Closed</option>
-                          </select>
+                          <span className={`badge status-badge ${issue.status.toLowerCase().replaceAll(' ', '-')}`}>{issue.status}</span>
                         </td>
                         <td className="date-cell">{new Date(issue.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
                         <td className="action-cell">

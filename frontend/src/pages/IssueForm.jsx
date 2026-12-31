@@ -4,7 +4,16 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import Header from '../components/Header';
 import { issueService } from '../services/issueService';
 
-const blankIssue = { title: '', description: '', priority: 'Medium', status: 'Open' };
+const blankIssue = {
+  title: '',
+  description: '',
+  category: 'General',
+  priority: 'Medium',
+  status: 'Open',
+  stepsToReproduce: '',
+  expectedResult: '',
+  actualResult: '',
+};
 
 export default function IssueForm() {
   const { id } = useParams();
@@ -68,10 +77,28 @@ export default function IssueForm() {
             </div>
             <div className="form-row">
               <div className="form-field">
+                <label htmlFor="category">Category</label>
+                <input id="category" value={issue.category} onChange={(e) => setIssue({ ...issue, category: e.target.value })} placeholder="e.g. Authentication" />
+              </div>
+              <div className="form-field">
                 <label htmlFor="priority">Priority</label>
                 <select id="priority" value={issue.priority} onChange={(e) => setIssue({ ...issue, priority: e.target.value })}>
                   <option>Low</option><option>Medium</option><option>High</option><option>Critical</option>
                 </select>
+              </div>
+              <div className="form-field">
+                <label htmlFor="stepsToReproduce">Steps to reproduce</label>
+                <textarea id="stepsToReproduce" rows={4} value={issue.stepsToReproduce} onChange={(e) => setIssue({ ...issue, stepsToReproduce: e.target.value })} placeholder="Describe the exact steps that reproduce the issue..." />
+              </div>
+              <div className="form-row">
+                <div className="form-field">
+                  <label htmlFor="expectedResult">Expected result</label>
+                  <textarea id="expectedResult" rows={4} value={issue.expectedResult} onChange={(e) => setIssue({ ...issue, expectedResult: e.target.value })} />
+                </div>
+                <div className="form-field">
+                  <label htmlFor="actualResult">Actual result</label>
+                  <textarea id="actualResult" rows={4} value={issue.actualResult} onChange={(e) => setIssue({ ...issue, actualResult: e.target.value })} />
+                </div>
               </div>
               <div className="form-field">
                 <label htmlFor="status">Status</label>

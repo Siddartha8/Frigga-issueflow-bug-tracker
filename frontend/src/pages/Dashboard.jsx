@@ -3,8 +3,10 @@ import { AlertCircle, CircleDot, CheckCircle2, XCircle, ArrowUpRight, Bug } from
 import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 import { issueService } from '../services/issueService';
+import { useAuth } from '../context/AuthContext';
 
 export default function Dashboard() {
+  const { account } = useAuth();
   const [stats, setStats] = useState({ total: 0, open: 0, inProgress: 0, resolved: 0, closed: 0, low: 0, medium: 0, high: 0, critical: 0 });
   const [issues, setIssues] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -52,7 +54,7 @@ export default function Dashboard() {
 
   return (
     <div className="page">
-      <Header title="Overview" subtitle="Monitor your team’s issue activity" />
+      <Header title={`Welcome, ${account?.fullName || 'User'}`} subtitle="Monitor your submitted issue activity" />
       <main className="content">
         {error ? (
           <div className="api-error">
