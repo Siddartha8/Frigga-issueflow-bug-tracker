@@ -295,6 +295,15 @@ cd C:\SID\Fragga\IssueFlow\frontend
 npm run dev
 ```
 
+Vite provides hot module replacement during frontend development. The React Compiler is not enabled because it was not required for this assessment and could add build-time and debugging complexity.
+
+### Frontend lint check
+
+```powershell
+cd C:\SID\Fragga\IssueFlow\frontend
+npm run lint
+```
+
 ### Frontend production build
 
 ```powershell
