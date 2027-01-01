@@ -28,6 +28,10 @@ app.use(cors({
 }));
 app.use(express.json());
 
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', service: 'IssueFlow API' });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', database: 'issueflow' });
 });
